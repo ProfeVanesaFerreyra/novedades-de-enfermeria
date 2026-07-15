@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Novedades — Supervisión de Enfermería</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --bg2:#F4F4F6; --card:#FFFFFF;
+    --fuchsia:#C2006B; --fuchsia-light:#C2006B;
+    --text:#111111; --text-dim:#5A5A5F; --border:#D8D8DC;
+    --ok:#1F8F4E; --warn:#B77B00;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{padding:18px 16px 14px;background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;}
+  .hospital-brand{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap;}
+  .hospital-name{font-size:.95rem;font-weight:700;letter-spacing:.06em;color:var(--fuchsia-light);}
+  .ministry-name{font-size:.7rem;color:var(--text-dim);}
+  header h1{margin:0 0 2px;font-size:1.15rem;letter-spacing:.02em;}
+  header h1 span{color:var(--fuchsia-light);}
+  header p{margin:0;color:var(--text-dim);font-size:.8rem;}
+  .roletag{display:inline-block;margin-top:8px;font-size:.7rem;background:rgba(194,0,107,.10);color:var(--fuchsia-light);padding:3px 9px;border-radius:12px;border:1px solid var(--fuchsia);}
+  .toprow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .toprow label{font-size:.72rem;color:var(--text-dim);display:block;margin-bottom:3px;}
+  .toprow input[type=date], .toprow input[type=text], .toprow input[type=password]{
+    background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:.9rem;width:100%;
+  }
+  nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:112px;z-index:9;}
+  nav button{flex:none;background:transparent;border:1px solid var(--border);color:var(--text-dim);padding:8px 14px;border-radius:20px;font-size:.82rem;cursor:pointer;white-space:nowrap;}
+  nav button.active{background:var(--fuchsia);border-color:var(--fuchsia);color:#fff;font-weight:600;}
+  main{padding:16px;max-width:760px;margin:0 auto;padding-bottom:60px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .card h2{margin:0 0 10px;font-size:1rem;color:var(--fuchsia-light);}
+  select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:.95rem;margin-bottom:12px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field.wide{grid-column:1/-1;}
+  .field label{font-size:.75rem;color:var(--text-dim);}
+  .field input{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:8px;font-size:.95rem;}
+  .field input:focus{outline:2px solid var(--fuchsia);border-color:var(--fuchsia);}
+  .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  button.primary{background:var(--fuchsia);border:none;color:#fff;padding:11px 18px;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;}
+  button.secondary{background:transparent;border:1px solid var(--fuchsia);color:var(--fuchsia-light);padding:11px 18px;border-radius:10px;font-size:.9rem;cursor:pointer;}
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  .msg{font-size:.82rem;padding:8px 10px;border-radius:8px;margin-top:10px;}
+  .msg.ok{background:rgba(31,143,78,.10);color:var(--ok);}
+  .msg.warn{background:rgba(183,123,0,.10);color:var(--warn);}
+  .msg.err{background:rgba(200,40,40,.10);color:#B32424;}
+  .unit-summary{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+  .unit-summary .row1{display:flex;justify-content:space-between;align-items:center;}
+  .unit-summary .row1 b{font-size:.92rem;}
+  .unit-summary .row1 .badge{font-size:.72rem;color:var(--text-dim);}
+  .unit-summary .details{font-size:.8rem;color:var(--text-dim);margin-top:6px;line-height:1.5;}
+  .unit-summary .rowbtns{margin-top:8px;display:flex;gap:8px;}
+  .unit-summary .rowbtns button{font-size:.75rem;padding:5px 10px;border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;}
+  textarea{width:100%;min-height:260px;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:8px;font-size:.85rem;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;line-height:1.5;}
+  .empty{color:var(--text-dim);font-size:.85rem;text-align:center;padding:20px 0;}
+  .note{font-size:.75rem;color:var(--text-dim);margin-top:4px;}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:6px;}
+  .kpi{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+  .kpi .num{font-size:1.5rem;font-weight:700;color:var(--fuchsia-light);}
+  .kpi .lbl{font-size:.72rem;color:var(--text-dim);margin-top:2px;}
+  .barrow{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.8rem;}
+  .barrow .name{width:110px;flex:none;color:var(--text-dim);}
+  .barrow .track{flex:1;background:var(--bg2);border-radius:6px;height:16px;overflow:hidden;}
+  .barrow .fill{height:100%;background:var(--fuchsia);}
+  .barrow .val{width:26px;text-align:right;flex:none;}
+  table.tia3{width:100%;border-collapse:collapse;font-size:.78rem;}
+  table.tia3 th, table.tia3 td{border:1px solid var(--border);padding:5px;text-align:center;}
+  table.tia3 th{background:var(--bg2);color:var(--text-dim);font-weight:600;font-size:.7rem;}
+  table.tia3 td:first-child, table.tia3 th:first-child{text-align:left;font-size:.72rem;color:var(--text-dim);min-width:110px;}
+  table.tia3 input{width:44px;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:4px;border-radius:5px;text-align:center;font-size:.78rem;}
+  table.tia3 .tot{color:var(--fuchsia-light);font-weight:700;}
+  .scrollx{overflow-x:auto;}
+  .codebox{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;}
+  .codebox > div{flex:1;min-width:160px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hospital-brand">
+    <div class="hospital-name">HOSPITAL POSADAS</div>
+    <div class="ministry-name">Ministerio de Salud · República Argentina</div>
+  </div>
+  <h1>Registro de <span>Novedades</span> — Supervisión</h1>
+  <p>Enfermería · Áreas críticas</p>
+  <div class="toprow">
+    <div><label>Fecha</label><input type="date" id="fecha"></div>
+    <div style="flex:1;min-width:160px;"><label>Supervisor/a</label><input type="text" id="supervisorInput" placeholder="Nombre y apellido"></div>
+  </div>
+  <div id="roleTag"></div>
+</header>
+
+<nav id="tabs"></nav>
+
+<main>
+
+  <section id="tab-cargar">
+    <div class="card" id="setupCard" style="display:none;">
+      <h2>Configuración inicial</h2>
+      <p class="note">Pegá acá la URL de tu backend en Google Apps Script (una sola vez; el navegador la recuerda).</p>
+      <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/XXXXX/exec" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);color:var(--text);">
+      <div class="actions"><button class="primary" id="saveUrlBtn">Guardar URL</button></div>
+    </div>
+    <div class="card">
+      <h2>Código de acceso para cargar</h2>
+      <div class="codebox">
+        <div><input type="password" id="codigoInput" placeholder="Código del equipo"></div>
+        <button class="secondary" id="saveCodigoBtn">Recordar en este dispositivo</button>
+      </div>
+      <p class="note">Se lo pide una vez tu coordinador/a. Sin el código correcto no se puede guardar (pero sí ver los reportes).</p>
+    </div>
+    <div class="card">
+      <h2>Servicio</h2>
+      <select id="unitSelect"></select>
+      <div id="formArea"></div>
+      <div class="actions">
+        <button class="primary" id="saveBtn">Guardar registro</button>
+        <button class="secondary" id="clearBtn">Limpiar campos</button>
+      </div>
+      <div id="saveMsg"></div>
+    </div>
+  </section>
+
+  <section id="tab-dashboard" style="display:none;">
+    <div class="card">
+      <h2>Dashboard ejecutivo — <span id="dashDate"></span></h2>
+      <div class="kpis" id="kpis"></div>
+      <h2 style="margin-top:18px;">Pacientes por servicio</h2>
+      <div id="barChart"></div>
+    </div>
+  </section>
+
+  <section id="tab-resumen" style="display:none;">
+    <div class="card"><h2>Servicios cargados</h2><div id="summaryList"></div></div>
+  </section>
+
+  <section id="tab-reporte" style="display:none;">
+    <div class="card">
+      <h2>Reporte de texto</h2>
+      <p class="note">Generá un texto listo para enviar por WhatsApp o mail con lo cargado en el día.</p>
+      <div class="actions">
+        <button class="primary" id="genReportBtn">Generar reporte</button>
+        <button class="secondary" id="copyReportBtn">Copiar texto</button>
+      </div>
+      <textarea id="reportText" readonly placeholder="Acá va a aparecer el reporte del día una vez generado..."></textarea>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// =================== MODO DE ACCESO (URL) ===================
+// ?solo_lectura=1 oculta las solapas de carga (uso: compartir con quien
+// solo debe ver reportes). Es una convención de interfaz, no seguridad real:
+// la seguridad real de la carga la da el código de acceso del backend.
+const params = new URLSearchParams(window.location.search);
+const SOLO_LECTURA = params.get('solo_lectura') === '1';
+
+const ALL_TABS = [
+  {id:'cargar', label:'Cargar datos', editOnly:true},
+  {id:'dashboard', label:'Dashboard'},
+  {id:'resumen', label:'Resumen del día'},
+  {id:'reporte', label:'Reporte'},
+];
+const visibleTabs = ALL_TABS.filter(t => !(SOLO_LECTURA && t.editOnly));
+document.getElementById('tabs').innerHTML = visibleTabs.map((t,i)=>
+  `<button data-tab="${t.id}" class="${i===0?'active':''}">${t.label}</button>`).join('');
+['cargar','dashboard','resumen','reporte'].forEach(t=>{ document.getElementById('tab-'+t).style.display = 'none'; });
+document.getElementById('tab-'+visibleTabs[0].id).style.display = 'block';
+document.getElementById('roleTag').innerHTML = SOLO_LECTURA
+  ? `<span class="roletag">Modo lectura — solo reportes</span>`
+  : `<span class="roletag">Modo carga y edición</span>`;
+
+// =================== CONEXIÓN AL BACKEND (Google Apps Script) ===================
+let SCRIPT_URL = localStorage.getItem('novedades_script_url') || '';
+let CODIGO_ACCESO = localStorage.getItem('novedades_codigo') || '';
+
+if(!SCRIPT_URL && !SOLO_LECTURA){ document.getElementById('setupCard').style.display = 'block'; }
+document.getElementById('scriptUrlInput').value = SCRIPT_URL;
+document.getElementById('saveUrlBtn').addEventListener('click', ()=>{
+  SCRIPT_URL = document.getElementById('scriptUrlInput').value.trim();
+  localStorage.setItem('novedades_script_url', SCRIPT_URL);
+  document.getElementById('setupCard').style.display = 'none';
+});
+document.getElementById('codigoInput').value = CODIGO_ACCESO;
+document.getElementById('saveCodigoBtn').addEventListener('click', ()=>{
+  CODIGO_ACCESO = document.getElementById('codigoInput').value;
+  localStorage.setItem('novedades_codigo', CODIGO_ACCESO);
+  document.getElementById('saveMsg').innerHTML = `<div class="msg ok">Código guardado en este dispositivo.</div>`;
+});
+
+function jsonp(url){
+  return new Promise((resolve, reject)=>{
+    const cbName = 'jsonp_cb_' + Math.random().toString(36).slice(2);
+    const script = document.createElement('script');
+    let settled = false;
+    const cleanup = ()=>{ delete window[cbName]; script.remove(); clearTimeout(timer); };
+    window[cbName] = (data)=>{ settled = true; cleanup(); resolve(data); };
+    script.onerror = ()=>{ if(!settled){ cleanup(); reject(new Error('No se pudo conectar con el backend. Revisá la URL configurada.')); } };
+    const timer = setTimeout(()=>{ if(!settled){ cleanup(); reject(new Error('El backend tardó demasiado en responder.')); } }, 15000);
+    const sep = url.includes('?') ? '&' : '?';
+    script.src = url + sep + 'callback=' + cbName;
+    document.body.appendChild(script);
+  });
+}
+async function apiGet(fecha){
+  if(!SCRIPT_URL) throw new Error('Falta configurar la URL del backend.');
+  return jsonp(`${SCRIPT_URL}?fecha=${encodeURIComponent(fecha)}`);
+}
+async function apiPost(body){
+  if(!SCRIPT_URL) throw new Error('Falta configurar la URL del backend.');
+  body.codigo = CODIGO_ACCESO;
+  const qp = new URLSearchParams();
+  Object.keys(body).forEach(k=>{
+    const v = (k === 'datos') ? JSON.stringify(body[k]) : body[k];
+    qp.set(k, v == null ? '' : v);
+  });
+  return jsonp(`${SCRIPT_URL}?${qp.toString()}`);
+}
+
+// =================== CONFIGURACIÓN DE CAMPOS ===================
+const F = {
+  pacientes_total:{label:'Pacientes en total',type:'number'},
+  arm:{label:'ARM',type:'number', detail:true, detailPlaceholder:'camas: 12,14,16'},
+  tqt:{label:'TQT',type:'number', detail:true, detailPlaceholder:'camas'},
+  o2:{label:'O2',type:'number', detail:true, detailPlaceholder:'camas'},
+  vni:{label:'VNI',type:'number', detail:true, detailPlaceholder:'camas'},
+  cafo:{label:'CAFO',type:'number', detail:true, detailPlaceholder:'camas'},
+  tam:{label:'TAM',type:'number', detail:true, detailPlaceholder:'camas'},
+  avc:{label:'AVC',type:'number', detail:true, detailPlaceholder:'camas'},
+  avp:{label:'AVP',type:'number', detail:true, detailPlaceholder:'camas'},
+  net:{label:'NET',type:'number', detail:true, detailPlaceholder:'camas'},
+  npt:{label:'NPT',type:'number', detail:true, detailPlaceholder:'camas'},
+  sng:{label:'SNG',type:'number', detail:true, detailPlaceholder:'camas'},
+  gastrostomia:{label:'Gastrostomía',type:'number', detail:true, detailPlaceholder:'camas'},
+  ileostomia:{label:'Ileostomía',type:'number', detail:true, detailPlaceholder:'camas'},
+  colostomia:{label:'Colostomía',type:'number', detail:true, detailPlaceholder:'camas'},
+  ileostomia_colostomia:{label:'Ileostomía/Colostomía',type:'number', detail:true, detailPlaceholder:'camas'},
+  marcapasos:{label:'Marcapasos',type:'number', detail:true, detailPlaceholder:'camas'},
+  cables_epicardicos:{label:'Cables epicárdicos',type:'number', detail:true, detailPlaceholder:'camas'},
+  swan_ganz:{label:'Catéter Swan-Ganz',type:'number', detail:true, detailPlaceholder:'camas'},
+  aislamiento_contacto:{label:'Aisl. contacto (C)',type:'number', detail:true, detailPlaceholder:'camas'},
+  aislamiento_respiratorio:{label:'Aisl. respiratorio (R)',type:'number', detail:true, detailPlaceholder:'camas'},
+  aislamiento_gotas:{label:'Aisl. gotas (G)',type:'number', detail:true, detailPlaceholder:'camas'},
+  aislamiento_neutropenico:{label:'Aisl. neutropénico (N)',type:'number', detail:true, detailPlaceholder:'camas'},
+  drenajes:{label:'Drenajes',type:'number', detail:true, detailPlaceholder:'camas'},
+  cook:{label:'Cook (catéter)',type:'number', detail:true, detailPlaceholder:'camas'},
+  sonda_vesical:{label:'Sonda vesical',type:'number', detail:true, detailPlaceholder:'camas'},
+  camas_libres:{label:'Camas libres',type:'number'},
+  libre:{label:'Libres',type:'number'},
+  ingreso:{label:'Ingresos',type:'number'},
+  egreso:{label:'Egresos',type:'number'},
+  obito:{label:'Óbitos',type:'number'},
+  otro:{label:'Otro (detalle)',type:'text'},
+};
+
+const FIELDSETS = {
+  uti: ['pacientes_total','arm','tqt','o2','tam','avc','avp','net','npt','sng','aislamiento_contacto','aislamiento_respiratorio','aislamiento_gotas','aislamiento_neutropenico','drenajes','sonda_vesical','camas_libres','ingreso','egreso','obito','otro'],
+  tia: ['pacientes_total','arm','o2','vni','cafo','tqt','avc','tam','avp','net','npt','gastrostomia','ileostomia_colostomia','aislamiento_contacto','aislamiento_respiratorio','aislamiento_gotas','aislamiento_neutropenico','drenajes','cook','ingreso','egreso','libre','obito','otro'],
+  uco: ['pacientes_total','arm','o2','vni','cafo','tqt','avc','tam','avp','net','marcapasos','cables_epicardicos','swan_ganz','aislamiento_contacto','aislamiento_respiratorio','aislamiento_gotas','aislamiento_neutropenico','drenajes','cook','ingreso','egreso','libre','obito','otro'],
+  simple: ['pacientes_total','arm','obito','otro'],
+};
+const TIA3_ROWS = ['arm','o2','vni','cafo','tqt','avc','tam','avp','net','gastrostomia','ileostomia','colostomia','aislamiento_contacto','aislamiento_respiratorio','aislamiento_gotas','aislamiento_neutropenico','drenajes','cook','ingreso','egreso','libre','obito'];
+const TIA3_COLS = ['sala1','sala2','sala3','aislamiento'];
+const TIA3_COL_LABELS = {sala1:'Sala 1', sala2:'Sala 2', sala3:'Sala 3', aislamiento:'Aislam.'};
+
+const UNITS = {
+  uti1:{name:'UTI 1', fields:FIELDSETS.uti},
+  uti2:{name:'UTI 2', fields:FIELDSETS.uti},
+  uti3:{name:'UTI 3', fields:FIELDSETS.uti},
+  ccva:{name:'CCVA', fields:FIELDSETS.uti},
+  tia1:{name:'TIA 1', fields:FIELDSETS.tia},
+  tia2:{name:'TIA 2', fields:FIELDSETS.tia},
+  tia3:{name:'TIA 3', isTia3:true},
+  uco:{name:'UCO', fields:FIELDSETS.uco},
+  recup:{name:'Recuperación Anestésica', fields:FIELDSETS.tia},
+  quirofano:{name:'Quirófano', fields:FIELDSETS.simple},
+  hemodinamia:{name:'Hemodinamia', fields:FIELDSETS.simple},
+};
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+document.getElementById('fecha').value = todayStr();
+
+function fillUnitSelects(){
+  const opts = Object.entries(UNITS).map(([id,u])=>`<option value="${id}">${u.name}</option>`).join('');
+  document.getElementById('unitSelect').innerHTML = opts;
+}
+fillUnitSelects();
+
+async function loadSupervisor(fecha){
+  try{
+    const res = await apiGet(fecha);
+    document.getElementById('supervisorInput').value = res.supervisor || '';
+  }catch(e){ /* backend no configurado todavía */ }
+}
+loadSupervisor(document.getElementById('fecha').value);
+document.getElementById('supervisorInput').addEventListener('change', async e=>{
+  try{
+    await apiPost({action:'guardar_supervisor', fecha: document.getElementById('fecha').value, supervisor: e.target.value});
+  }catch(err){}
+});
+
+// =================== NAVEGACIÓN ===================
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['cargar','dashboard','resumen','reporte'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = (t===btn.dataset.tab)?'block':'none';
+  });
+  if(btn.dataset.tab === 'resumen') renderSummary();
+  if(btn.dataset.tab === 'dashboard') renderDashboard();
+});
+function goToTab(tabId){ const b = document.querySelector(`#tabs button[data-tab="${tabId}"]`); if(b) b.click(); }
+
+// =================== FORMULARIO ===================
+function renderForm(unitId, prefill){
+  if(UNITS[unitId].isTia3){ renderTia3Form(prefill); return; }
+  const unit = UNITS[unitId];
+  const area = document.getElementById('formArea');
+  area.innerHTML = `<div class="grid">` + unit.fields.map(key=>{
+    const f = F[key];
+    const isWide = f.type === 'text';
+    const val = prefill && prefill[key] !== undefined && prefill[key] !== null ? prefill[key] : '';
+    const detailVal = prefill && prefill[key+'_detalle'] ? prefill[key+'_detalle'] : '';
+    const detailInput = f.detail ? `<input data-detail="${key}" type="text" placeholder="${f.detailPlaceholder||'detalle'}" value="${detailVal}" style="margin-top:4px;font-size:.78rem;">` : '';
+    return `<div class="field${isWide?' wide':''}">
+      <label>${f.label}</label>
+      <input data-key="${key}" type="${f.type==='number'?'number':'text'}" value="${val}" ${f.type==='number'?'min="0"':''}>
+      ${detailInput}
+    </div>`;
+  }).join('') + `</div>`;
+}
+function renderTia3Form(prefill){
+  const area = document.getElementById('formArea');
+  const salas = (prefill && prefill.salas) || {};
+  let html = `<div class="field wide"><label>Pacientes en total</label>
+      <input data-key="pacientes_total" type="number" min="0" value="${prefill && prefill.pacientes_total!=null ? prefill.pacientes_total : ''}"></div>
+    <div class="scrollx"><table class="tia3">
+    <tr><th>Parámetro</th>${TIA3_COLS.map(c=>`<th>${TIA3_COL_LABELS[c]}</th>`).join('')}<th>Total</th></tr>`;
+  TIA3_ROWS.forEach(row=>{
+    html += `<tr><td>${F[row].label}</td>`;
+    TIA3_COLS.forEach(col=>{
+      const v = salas[col] && salas[col][row] != null ? salas[col][row] : '';
+      html += `<td><input data-tia3="${col}.${row}" type="number" min="0" value="${v}"></td>`;
+    });
+    html += `<td class="tot" data-tot="${row}">0</td></tr>`;
+  });
+  html += `</table></div>
+    <div class="field wide" style="margin-top:12px;"><label>Otro (detalle)</label>
+      <input data-key="otro" type="text" value="${prefill && prefill.otro ? prefill.otro : ''}"></div>`;
+  area.innerHTML = html;
+  area.querySelectorAll('input[data-tia3]').forEach(inp=>inp.addEventListener('input', updateTia3Totals));
+  updateTia3Totals();
+}
+function updateTia3Totals(){
+  TIA3_ROWS.forEach(row=>{
+    let sum = 0;
+    TIA3_COLS.forEach(col=>{
+      const inp = document.querySelector(`input[data-tia3="${col}.${row}"]`);
+      sum += inp && inp.value ? Number(inp.value) : 0;
+    });
+    const cell = document.querySelector(`[data-tot="${row}"]`);
+    if(cell) cell.textContent = sum;
+  });
+}
+function collectFormValues(unitId){
+  if(UNITS[unitId].isTia3){
+    const vals = {pacientes_total:null, otro:'', salas:{}};
+    TIA3_COLS.forEach(col=>{ vals.salas[col] = {}; });
+    document.querySelectorAll('input[data-tia3]').forEach(inp=>{
+      const [col,row] = inp.dataset.tia3.split('.');
+      vals.salas[col][row] = inp.value === '' ? null : Number(inp.value);
+    });
+    const pt = document.querySelector('input[data-key="pacientes_total"]');
+    const ot = document.querySelector('input[data-key="otro"]');
+    vals.pacientes_total = pt && pt.value !== '' ? Number(pt.value) : null;
+    vals.otro = ot ? ot.value : '';
+    return vals;
+  }
+  const vals = {};
+  document.querySelectorAll('#formArea input[data-key]').forEach(inp=>{
+    const key = inp.dataset.key;
+    vals[key] = F[key].type === 'number' ? (inp.value === '' ? null : Number(inp.value)) : (inp.value || '');
+  });
+  document.querySelectorAll('#formArea input[data-detail]').forEach(inp=>{
+    vals[inp.dataset.detail+'_detalle'] = inp.value || '';
+  });
+  return vals;
+}
+renderForm(document.getElementById('unitSelect').value);
+document.getElementById('unitSelect').addEventListener('change', e=>loadExistingIntoForm(e.target.value));
+
+async function loadExistingIntoForm(unitId){
+  const fecha = document.getElementById('fecha').value;
+  try{
+    const res = await apiGet(fecha);
+    const found = (res.entries||[]).find(en=>en.servicio===unitId);
+    renderForm(unitId, found ? found.datos : null);
+  }catch(e){ renderForm(unitId, null); }
+}
+document.getElementById('fecha').addEventListener('change', ()=>{
+  loadExistingIntoForm(document.getElementById('unitSelect').value);
+  loadSupervisor(document.getElementById('fecha').value);
+});
+document.getElementById('clearBtn').addEventListener('click', ()=>renderForm(document.getElementById('unitSelect').value));
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const unitId = document.getElementById('unitSelect').value;
+  const fecha = document.getElementById('fecha').value;
+  const vals = collectFormValues(unitId);
+  const msgEl = document.getElementById('saveMsg');
+  try{
+    const res = await apiPost({action:'guardar_entry', fecha, servicio:unitId, datos:vals});
+    msgEl.innerHTML = res.ok
+      ? `<div class="msg ok">Guardado: ${UNITS[unitId].name} — ${fecha}</div>`
+      : `<div class="msg err">${res.error || 'No se pudo guardar.'}</div>`;
+  }catch(e){
+    msgEl.innerHTML = `<div class="msg err">Error al guardar: ${e.message||e}</div>`;
+  }
+});
+
+// =================== HELPERS ===================
+function pacientesDe(unitId, data){ return data.pacientes_total ?? 0; }
+function sumCampoUti(entries, key){
+  return entries.reduce((acc,e)=>{
+    if(UNITS[e.unitId].isTia3){
+      if(TIA3_ROWS.includes(key)){
+        let s=0; TIA3_COLS.forEach(c=>{ s += (e.data.salas && e.data.salas[c] && e.data.salas[c][key]) || 0; });
+        return acc+s;
+      }
+      return acc;
+    }
+    return acc + (Number(e.data[key]) || 0);
+  },0);
+}
+async function getAllEntriesForDate(fecha){
+  const res = await apiGet(fecha);
+  return (res.entries||[]).filter(en=>UNITS[en.servicio]).map(en=>({unitId:en.servicio, data:en.datos}));
+}
+
+// =================== RESUMEN ===================
+async function renderSummary(){
+  const fecha = document.getElementById('fecha').value;
+  const listEl = document.getElementById('summaryList');
+  listEl.innerHTML = '<div class="empty">Cargando...</div>';
+  try{
+    const entries = await getAllEntriesForDate(fecha);
+    if(entries.length === 0){ listEl.innerHTML = '<div class="empty">Todavía no hay registros cargados para esta fecha.</div>'; return; }
+    let html = '';
+    for(const {unitId, data} of entries){
+      const unit = UNITS[unitId];
+      let details;
+      if(unit.isTia3){
+        details = TIA3_ROWS.map(r=>{
+          let s=0; TIA3_COLS.forEach(c=>{ s += (data.salas && data.salas[c] && data.salas[c][r]) || 0; });
+          return s>0 ? `${F[r].label}: ${s}` : null;
+        }).filter(Boolean).join(' · ');
+      } else {
+        details = unit.fields
+          .filter(k=>data[k] !== null && data[k] !== '' && data[k] !== 0 && data[k] !== undefined)
+          .map(k=>`${F[k].label}: ${data[k]}${data[k+'_detalle'] ? ' ('+data[k+'_detalle']+')' : ''}`).join(' · ');
+      }
+      html += `<div class="unit-summary">
+        <div class="row1"><b>${unit.name}</b><span class="badge">${pacientesDe(unitId,data)} pacientes</span></div>
+        <div class="details">${details || 'Sin datos adicionales'}</div>
+        ${SOLO_LECTURA ? '' : `<div class="rowbtns"><button data-edit="${unitId}">Editar</button></div>`}
+      </div>`;
+    }
+    listEl.innerHTML = html;
+    listEl.querySelectorAll('button[data-edit]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        goToTab('cargar');
+        document.getElementById('unitSelect').value = b.dataset.edit;
+        loadExistingIntoForm(b.dataset.edit);
+      });
+    });
+  }catch(e){
+    listEl.innerHTML = `<div class="msg err">Error al leer los registros: ${e.message||e}</div>`;
+  }
+}
+
+// =================== DASHBOARD ===================
+async function renderDashboard(){
+  const fecha = document.getElementById('fecha').value;
+  document.getElementById('dashDate').textContent = fecha;
+  const kpisEl = document.getElementById('kpis');
+  const barEl = document.getElementById('barChart');
+  kpisEl.innerHTML = '<div class="empty">Cargando...</div>'; barEl.innerHTML = '';
+  try{
+    const entries = await getAllEntriesForDate(fecha);
+    if(entries.length === 0){ kpisEl.innerHTML = '<div class="empty">Sin datos cargados para esta fecha.</div>'; return; }
+    const totalPacientes = entries.reduce((acc,e)=>acc + pacientesDe(e.unitId,e.data), 0);
+    const totalArm = sumCampoUti(entries,'arm');
+    const totalObito = sumCampoUti(entries,'obito');
+    const totalIngreso = sumCampoUti(entries,'ingreso');
+    const totalEgreso = sumCampoUti(entries,'egreso');
+    const AISL_KEYS = ['aislamiento_contacto','aislamiento_respiratorio','aislamiento_gotas','aislamiento_neutropenico'];
+    const totalAisl = entries.reduce((acc,e)=>{
+      if(UNITS[e.unitId].isTia3){
+        let s=0; AISL_KEYS.forEach(r=>{ TIA3_COLS.forEach(c=>{ s += (e.data.salas && e.data.salas[c] && e.data.salas[c][r]) || 0; }); });
+        return acc+s;
+      }
+      return acc + AISL_KEYS.reduce((a,k)=>a+(Number(e.data[k])||0),0);
+    },0);
+    kpisEl.innerHTML = `
+      <div class="kpi"><div class="num">${entries.length}</div><div class="lbl">Servicios cargados</div></div>
+      <div class="kpi"><div class="num">${totalPacientes}</div><div class="lbl">Pacientes totales</div></div>
+      <div class="kpi"><div class="num">${totalArm}</div><div class="lbl">En ARM</div></div>
+      <div class="kpi"><div class="num">${totalAisl}</div><div class="lbl">Aislamientos</div></div>
+      <div class="kpi"><div class="num">${totalIngreso}</div><div class="lbl">Ingresos</div></div>
+      <div class="kpi"><div class="num">${totalEgreso}</div><div class="lbl">Egresos</div></div>
+      <div class="kpi"><div class="num">${totalObito}</div><div class="lbl">Óbitos</div></div>`;
+    const maxP = Math.max(...entries.map(e=>pacientesDe(e.unitId,e.data)), 1);
+    barEl.innerHTML = entries.map(e=>{
+      const p = pacientesDe(e.unitId,e.data);
+      const pct = Math.round((p/maxP)*100);
+      return `<div class="barrow"><div class="name">${UNITS[e.unitId].name}</div>
+        <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+        <div class="val">${p}</div></div>`;
+    }).join('');
+  }catch(e){
+    kpisEl.innerHTML = `<div class="msg err">Error al calcular el dashboard: ${e.message||e}</div>`;
+  }
+}
+
+// =================== REPORTE ===================
+document.getElementById('genReportBtn').addEventListener('click', async ()=>{
+  const fecha = document.getElementById('fecha').value;
+  const box = document.getElementById('reportText');
+  box.value = 'Generando...';
+  try{
+    const entries = await getAllEntriesForDate(fecha);
+    if(entries.length === 0){ box.value = 'No hay registros cargados para esta fecha.'; return; }
+    let supervisor = '';
+    try{ const res = await apiGet(fecha); supervisor = res.supervisor || ''; }catch(e){}
+    let out = `PLANILLA DE NOVEDADES DE SUPERVISIÓN — ÁREAS CRÍTICAS\n`;
+    out += `Fecha: ${fecha}    Supervisor/a: ${supervisor || '-'}\n${'='.repeat(34)}\n\n`;
+    for(const {unitId, data} of entries){
+      const unit = UNITS[unitId];
+      out += `${unit.name.toUpperCase()}\n`;
+      if(unit.isTia3){
+        out += `  Pacientes en total: ${data.pacientes_total ?? '-'}\n`;
+        TIA3_ROWS.forEach(r=>{
+          let s=0; TIA3_COLS.forEach(c=>{ s += (data.salas && data.salas[c] && data.salas[c][r]) || 0; });
+          if(s>0) out += `  ${F[r].label}: ${s} (S1:${data.salas.sala1[r]||0} S2:${data.salas.sala2[r]||0} S3:${data.salas.sala3[r]||0} Aisl:${data.salas.aislamiento[r]||0})\n`;
+        });
+        if(data.otro) out += `  Otro: ${data.otro}\n`;
+      } else {
+        unit.fields.forEach(k=>{
+          const v = data[k];
+          if(v !== null && v !== '' && v !== undefined){
+            const det = data[k+'_detalle'];
+            out += `  ${F[k].label}: ${v}${det ? ' ('+det+')' : ''}\n`;
+          }
+        });
+      }
+      out += `\n`;
+    }
+    box.value = out.trim();
+  }catch(e){
+    box.value = 'Error al generar el reporte: ' + (e.message||e);
+  }
+});
+document.getElementById('copyReportBtn').addEventListener('click', ()=>{
+  const box = document.getElementById('reportText');
+  box.select(); document.execCommand('copy');
+  const btn = document.getElementById('copyReportBtn'); const old = btn.textContent;
+  btn.textContent = '¡Copiado!'; setTimeout(()=>btn.textContent = old, 1500);
+});
+</script>
+</body>
+</html>
